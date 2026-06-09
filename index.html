@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>What Kind of Training Team Legend Are You?</title>
+
+<style>
+  :root{
+    --dark:#111814;
+    --green:#2f4f3a;
+    --olive:#6b7c45;
+    --sand:#d8c59b;
+    --cream:#f7f0df;
+    --gold:#c59b45;
+    --red:#8b2f2f;
+  }
+
+  *{box-sizing:border-box}
+
+  body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(197,155,69,.25), transparent 30%),
+      linear-gradient(135deg, #111814, #263527);
+    color:var(--cream);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    overflow-x:hidden;
+  }
+
+  .wrap{
+    width:100%;
+    max-width:900px;
+    background:rgba(17,24,20,.88);
+    border:1px solid rgba(216,197,155,.25);
+    border-radius:26px;
+    padding:28px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .badge{
+    display:inline-block;
+    padding:8px 14px;
+    border-radius:999px;
+    background:rgba(197,155,69,.18);
+    border:1px solid rgba(197,155,69,.5);
+    color:var(--sand);
+    font-size:13px;
+    margin-bottom:12px;
+  }
+
+  h1{
+    margin:0 0 10px;
+    font-size:clamp(30px,5vw,54px);
+    line-height:1;
+  }
+
+  p{
+    color:#e7dcc2;
+    line-height:1.6;
+  }
+
+  .start, .quiz, .result{
+    display:none;
+  }
+
+  .active{display:block}
+
+  button{
+    border:0;
+    cursor:pointer;
+    border-radius:16px;
+    padding:14px 18px;
+    font-weight:700;
+    transition:.25s ease;
+  }
+
+  .main-btn{
+    background:var(--gold);
+    color:#151515;
+    margin-top:12px;
+  }
+
+  .main-btn:hover{
+    transform:translateY(-2px) scale(1.02);
+    box-shadow:0 10px 25px rgba(197,155,69,.28);
+  }
+
+  .question{
+    font-size:24px;
+    font-weight:800;
+    margin:20px 0;
+  }
+
+  .options{
+    display:grid;
+    gap:12px;
+  }
+
+  .option{
+    text-align:left;
+    background:rgba(247,240,223,.08);
+    color:var(--cream);
+    border:1px solid rgba(216,197,155,.22);
+  }
+
+  .option:hover{
+    background:rgba(197,155,69,.18);
+    transform:translateX(5px);
+  }
+
+  .progress{
+    width:100%;
+    height:10px;
+    background:rgba(255,255,255,.12);
+    border-radius:99px;
+    overflow:hidden;
+    margin:20px 0;
+  }
+
+  .bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--gold),var(--sand));
+    transition:.3s ease;
+  }
+
+  .result-card{
+    background:linear-gradient(135deg, rgba(107,124,69,.45), rgba(197,155,69,.16));
+    border:1px solid rgba(216,197,155,.3);
+    border-radius:24px;
+    padding:24px;
+    margin-top:18px;
+  }
+
+  .icon{
+    font-size:70px;
+    animation:bounce 1.6s infinite;
+  }
+
+  @keyframes bounce{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-10px)}
+  }
+
+  .float{
+    position:absolute;
+    opacity:.13;
+    font-size:80px;
+    animation:drift 9s infinite linear;
+    pointer-events:none;
+  }
+
+  .f1{top:30px;right:40px}
+  .f2{bottom:40px;left:30px;animation-delay:2s}
+  .f3{top:45%;right:10px;animation-delay:4s}
+
+  @keyframes drift{
+    0%{transform:translateY(0) rotate(0deg)}
+    50%{transform:translateY(-18px) rotate(8deg)}
+    100%{transform:translateY(0) rotate(0deg)}
+  }
+
+  .share-box{
+    background:rgba(0,0,0,.22);
+    padding:16px;
+    border-radius:16px;
+    margin-top:16px;
+    font-size:14px;
+    color:#eee;
+  }
+
+  .small{
+    font-size:13px;
+    color:#cfc3a9;
+  }
+
+  @media(max-width:600px){
+    .wrap{padding:22px}
+    .question{font-size:20px}
+  }
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+  <div class="float f1">🎖️</div>
+  <div class="float f2">☕</div>
+  <div class="float f3">📋</div>
+
+  <section class="start active" id="startScreen">
+    <span class="badge">Workplace Personality Quiz</span>
+    <h1>What Kind of Training Team Legend Are You?</h1>
+    <p>
+      A fun quiz for colleagues working around former military, officers, instructors,
+      SMEs, translators, admin heroes, and the people who somehow know where everything is.
+    </p>
+    <p class="small">
+      This is purely for fun. No ranks. No judgement. No tactical secrets. Just vibes.
+    </p>
+    <button class="main-btn" onclick="startQuiz()">Start the Mission</button>
+  </section>
+
+  <section class="quiz" id="quizScreen">
+    <span class="badge" id="counter"></span>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+  </section>
+
+  <section class="result" id="resultScreen">
+    <span class="badge">Your Result</span>
+    <div class="result-card">
+      <div class="icon" id="resultIcon"></div>
+      <h1 id="resultTitle"></h1>
+      <p id="resultDesc"></p>
+
+      <div class="share-box" id="shareText"></div>
+
+      <button class="main-btn" onclick="restartQuiz()">Retake Quiz</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "A meeting starts in 5 minutes. What are you doing?",
+    a: [
+      { text:"Already prepared a full brief, backup brief, and backup to the backup.", type:"sme" },
+      { text:"Checking if everyone understood the last instruction correctly.", type:"translator" },
+      { text:"Making sure the projector, laptop, and HDMI are alive.", type:"admin" },
+      { text:"Quietly observing who came late.", type:"officer" }
+    ]
+  },
+  {
+    q: "Someone asks, 'Can you quickly fix this document?'",
+    a: [
+      { text:"I fix it, improve it, format it, and accidentally redesign the whole thing.", type:"creative" },
+      { text:"I ask, 'Which version? Final, final-final, or real-final?'", type:"admin" },
+      { text:"I check if the terminology is correct first.", type:"translator" },
+      { text:"I turn it into a proper training reference.", type:"sme" }
+    ]
+  },
+  {
+    q: "What is your natural workplace superpower?",
+    a: [
+      { text:"Explaining complicated things until everyone finally says, 'Ahhh okay.'", type:"sme" },
+      { text:"Keeping calm when three people talk at the same time.", type:"translator" },
+      { text:"Knowing the exact folder where the missing file is hiding.", type:"admin" },
+      { text:"Making everyone look professional in photos, slides, and videos.", type:"creative" }
+    ]
+  },
+  {
+    q: "Your coffee style during work is:",
+    a: [
+      { text:"Black coffee. No emotion. Mission first.", type:"officer" },
+      { text:"Whatever keeps me alive until the last task.", type:"admin" },
+      { text:"Specialty coffee with tasting notes. Of course.", type:"creative" },
+      { text:"Coffee while explaining why the last translation had context.", type:"translator" }
+    ]
+  },
+  {
+    q: "Someone gives unclear instructions. You:",
+    a: [
+      { text:"Create structure from the chaos.", type:"officer" },
+      { text:"Ask smart questions until the task makes sense.", type:"sme" },
+      { text:"Translate the confusion into something usable.", type:"translator" },
+      { text:"Make a clean visual version so people finally understand it.", type:"creative" }
+    ]
+  },
+  {
+    q: "Your team role during a busy day:",
+    a: [
+      { text:"The person everyone asks for technical confirmation.", type:"sme" },
+      { text:"The bridge between people who speak differently but mean the same thing.", type:"translator" },
+      { text:"The one chasing signatures, files, schedules, and sanity.", type:"admin" },
+      { text:"The one saying, 'Wait, let me make this look better.'", type:"creative" }
+    ]
+  },
+  {
+    q: "Your most repeated workplace phrase:",
+    a: [
+      { text:"Based on the procedure...", type:"sme" },
+      { text:"What he means is...", type:"translator" },
+      { text:"Please send me the final version.", type:"admin" },
+      { text:"Can you send the logo in high resolution?", type:"creative" }
+    ]
+  }
+];
+
+const results = {
+  sme: {
+    icon:"🧠",
+    title:"The SME Oracle",
+    desc:"You are the Subject Matter Expert energy of the team. People come to you when the room gets quiet and everyone suddenly needs the correct answer. You explain, clarify, and make complicated things sound simple.",
+    share:"I got The SME Oracle 🧠 — apparently I am the walking reference manual of the team."
+  },
+  translator: {
+    icon:"🌍",
+    title:"The Translator Diplomat",
+    desc:"You are the communication bridge. You do not just translate words, you translate meaning, tone, culture, and confusion. Without you, half the meeting would become interpretive dance.",
+    share:"I got The Translator Diplomat 🌍 — I turn confusion into understandable instructions."
+  },
+  admin: {
+    icon:"📋",
+    title:"The Operations Lifesaver",
+    desc:"You are the person who keeps the workplace from collapsing into file names like final_v7_REALFINAL.pdf. Schedules, documents, links, approvals, reminders — somehow, you keep everything moving.",
+    share:"I got The Operations Lifesaver 📋 — the team survives because I remember the details."
+  },
+  officer: {
+    icon:"🦅",
+    title:"The Calm Commander",
+    desc:"You bring structure, discipline, and calm energy. You may not talk the most, but when you speak, people suddenly sit properly. You are allergic to disorder and suspicious of vague plans.",
+    share:"I got The Calm Commander 🦅 — calm outside, full mission plan inside."
+  },
+  creative: {
+    icon:"🎥",
+    title:"The Creative Intel Unit",
+    desc:"You make everything look official, polished, and ready for presentation. Slides, photos, videos, layouts, branding — you turn rough ideas into something people actually want to open.",
+    share:"I got The Creative Intel Unit 🎥 — I make the mission look professional."
+  }
+};
+
+let current = 0;
+let scores = {
+  sme:0,
+  translator:0,
+  admin:0,
+  officer:0,
+  creative:0
+};
+
+function startQuiz(){
+  document.getElementById("startScreen").classList.remove("active");
+  document.getElementById("quizScreen").classList.add("active");
+  showQuestion();
+}
+
+function showQuestion(){
+  const item = questions[current];
+  document.getElementById("question").innerText = item.q;
+  document.getElementById("counter").innerText = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById("bar").style.width = `${((current) / questions.length) * 100}%`;
+
+  const optionsBox = document.getElementById("options");
+  optionsBox.innerHTML = "";
+
+  item.a.forEach(answer => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerText = answer.text;
+    btn.onclick = () => selectAnswer(answer.type);
+    optionsBox.appendChild(btn);
+  });
+}
+
+function selectAnswer(type){
+  scores[type]++;
+  current++;
+
+  if(current < questions.length){
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult(){
+  document.getElementById("bar").style.width = "100%";
+
+  let topType = Object.keys(scores).reduce((a,b) => scores[a] > scores[b] ? a : b);
+  const result = results[topType];
+
+  document.getElementById("quizScreen").classList.remove("active");
+  document.getElementById("resultScreen").classList.add("active");
+
+  document.getElementById("resultIcon").innerText = result.icon;
+  document.getElementById("resultTitle").innerText = result.title;
+  document.getElementById("resultDesc").innerText = result.desc;
+  document.getElementById("shareText").innerText = result.share;
+}
+
+function restartQuiz(){
+  current = 0;
+  scores = {
+    sme:0,
+    translator:0,
+    admin:0,
+    officer:0,
+    creative:0
+  };
+
+  document.getElementById("resultScreen").classList.remove("active");
+  document.getElementById("startScreen").classList.add("active");
+}
+</script>
+
+</body>
+</html>
